@@ -72,6 +72,46 @@ test('항목을 추가하고 구매 완료로 표시할 수 있다', () => {
   expect(within(group).getByText('1/1개 완료 · 300,000원')).toBeInTheDocument();
 });
 
+test('추가하고 나면 입력칸이 모두 비워진다', () => {
+  render(<App />);
+  userEvent.type(screen.getByLabelText('장소'), '거실');
+  userEvent.type(screen.getByLabelText('분류'), '가구');
+  userEvent.type(screen.getByLabelText(/용품명/), '소파');
+  userEvent.click(screen.getByRole('button', { name: '추가' }));
+
+  for (const label of ['장소', '분류', /용품명/, '구매 사이트 링크', '메모']) {
+    expect(screen.getByLabelText(label)).toHaveValue('');
+  }
+  expect(screen.getByLabelText(/금액/)).toHaveValue(null); // 비어 있는 숫자 칸
+});
+
+test('값이 들어 있어도 ▾ 버튼으로 전체 목록을 열고 고를 수 있다', () => {
+  render(<App />);
+  const place = screen.getByLabelText('장소');
+  userEvent.type(place, '거실');
+  userEvent.click(screen.getByRole('button', { name: '장소 목록 열기' }));
+
+  const list = screen.getByRole('listbox', { name: '장소 목록' });
+  expect(within(list).getByRole('option', { name: '거실' })).toHaveAttribute('aria-selected', 'true');
+  userEvent.click(within(list).getByRole('option', { name: '주방' }));
+
+  expect(place).toHaveValue('주방');
+  expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+
+  // 고른 뒤 다시 ▾를 누르면 다시 전체 목록이 열리고, 한 번 더 누르면 닫힘
+  userEvent.click(screen.getByRole('button', { name: '장소 목록 열기' }));
+  expect(within(screen.getByRole('listbox')).getAllByRole('option').length).toBeGreaterThan(1);
+  userEvent.click(screen.getByRole('button', { name: '장소 목록 닫기' }));
+  expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+});
+
+test('입력하면 입력값이 들어간 항목만 보여준다', () => {
+  render(<App />);
+  userEvent.type(screen.getByLabelText('분류'), '용품');
+  const options = within(screen.getByRole('listbox', { name: '분류 목록' })).getAllByRole('option');
+  expect(options.map((o) => o.textContent)).toEqual(['주방용품', '욕실용품', '생활용품']);
+});
+
 test('예전 로컬 목록을 공유 목록으로 옮길 수 있다', async () => {
   localStorage.setItem(
     'moving-shopping-list:v1',

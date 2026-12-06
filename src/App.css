@@ -235,10 +235,13 @@ body {
   grid-template-columns: repeat(4, 1fr);
   gap: 12px;
 }
-.form-grid label {
+.field {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
+}
+.field label {
   font-size: 0.8rem;
   color: var(--muted);
 }
@@ -247,6 +250,64 @@ body {
 }
 .required {
   color: var(--danger);
+  margin-left: 2px;
+}
+
+/* 콤보박스 (직접 입력 + 목록 선택) */
+.combo {
+  position: relative;
+}
+.combo input {
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 34px;
+}
+.combo-toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.combo-toggle:hover {
+  color: var(--text);
+}
+.combo-list {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 240px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+.combo-list li {
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+.combo-list li:hover,
+.combo-list li.active {
+  background: var(--surface-2);
+}
+.combo-list li[aria-selected='true'] {
+  color: var(--accent);
+  font-weight: 600;
 }
 input,
 select {

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import ComboBox from './ComboBox';
 
 const EMPTY = { place: '', category: '', name: '', url: '', price: '', memo: '' };
 
@@ -10,56 +11,85 @@ function ItemForm({ initial, places, categories, onSubmit, onCancel }) {
   );
   const isEdit = Boolean(initial);
 
+  function setField(field, value) {
+    setForm((prev) => ({ ...prev, [field]: value }));
+  }
+
   function update(field) {
-    return (e) => setForm((prev) => ({ ...prev, [field]: e.target.value }));
+    return (e) => setField(field, e.target.value);
   }
 
   function handleSubmit(e) {
     e.preventDefault();
     if (!form.name.trim()) return;
     onSubmit(form);
-    if (!isEdit) setForm((prev) => ({ ...EMPTY, place: prev.place, category: prev.category }));
+    if (!isEdit) setForm(EMPTY);
   }
 
   return (
     <form className={`item-form${isEdit ? ' editing' : ''}`} onSubmit={handleSubmit}>
       <h2>{isEdit ? '항목 수정' : '새 항목 추가'}</h2>
       <div className="form-grid">
-        <label>
-          장소
-          <input list="place-options" value={form.place} onChange={update('place')} placeholder="예) 거실" />
-        </label>
-        <label>
-          분류
-          <input list="category-options" value={form.category} onChange={update('category')} placeholder="예) 가구" />
-        </label>
-        <label className="wide">
-          용품명 <span className="required">*</span>
-          <input value={form.name} onChange={update('name')} placeholder="예) 3인용 소파" required />
-        </label>
-        <label className="wide">
-          구매 사이트 링크
-          <input value={form.url} onChange={update('url')} placeholder="https://..." inputMode="url" />
-        </label>
-        <label>
-          금액 (원)
-          <input type="number" min="0" value={form.price} onChange={update('price')} placeholder="0" />
-        </label>
-        <label>
-          메모
-          <input value={form.memo} onChange={update('memo')} placeholder="색상, 사이즈 등" />
-        </label>
+        <div className="field">
+          <label htmlFor="field-place">장소</label>
+          <ComboBox
+            id="field-place"
+            label="장소"
+            value={form.place}
+            onChange={(v) => setField('place', v)}
+            options={places}
+            placeholder="예) 거실"
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="field-category">분류</label>
+          <ComboBox
+            id="field-category"
+            label="분류"
+            value={form.category}
+            onChange={(v) => setField('category', v)}
+            options={categories}
+            placeholder="예) 가구"
+          />
+        </div>
+        <div className="field wide">
+          <label htmlFor="field-name">
+            용품명<span className="required" aria-hidden="true">*</span>
+          </label>
+          <input
+            id="field-name"
+            value={form.name}
+            onChange={update('name')}
+            placeholder="예) 3인용 소파"
+            required
+          />
+        </div>
+        <div className="field wide">
+          <label htmlFor="field-url">구매 사이트 링크</label>
+          <input
+            id="field-url"
+            value={form.url}
+            onChange={update('url')}
+            placeholder="https://..."
+            inputMode="url"
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="field-price">금액 (원)</label>
+          <input
+            id="field-price"
+            type="number"
+            min="0"
+            value={form.price}
+            onChange={update('price')}
+            placeholder="0"
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="field-memo">메모</label>
+          <input id="field-memo" value={form.memo} onChange={update('memo')} placeholder="색상, 사이즈 등" />
+        </div>
       </div>
-      <datalist id="place-options">
-        {places.map((p) => (
-          <option key={p} value={p} />
-        ))}
-      </datalist>
-      <datalist id="category-options">
-        {categories.map((c) => (
-          <option key={c} value={c} />
-        ))}
-      </datalist>
       <div className="form-actions">
         {isEdit && (
           <button type="button" className="btn ghost" onClick={onCancel}>

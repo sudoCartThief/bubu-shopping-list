@@ -1,8 +1,12 @@
 import { useState } from 'react';
 import './App.css';
+import InAppNotice from './components/InAppNotice';
 import ShoppingList from './components/ShoppingList';
 import { login, useAuth } from './auth';
 import { isConfigured } from './firebase';
+import { detectInAppBrowser } from './inAppBrowser';
+
+const inAppBrowser = detectInAppBrowser();
 
 // 설정 확인 → 로그인 확인 → 구매리스트 순서로 화면을 고름
 function App() {
@@ -39,6 +43,7 @@ function App() {
   }
 
   if (!user) {
+    if (inAppBrowser) return <InAppNotice info={inAppBrowser} />;
     return (
       <Centered title="이사 구매리스트">
         <p>함께 쓰는 구매리스트예요. 허용된 Google 계정으로 로그인해 주세요.</p>

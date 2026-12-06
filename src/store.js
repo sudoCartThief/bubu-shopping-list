@@ -5,7 +5,7 @@ import { normalizeItem } from './items';
 
 const COLLECTION = 'items';
 
-// 목록이 바뀔 때마다(내가 고치든 동거인이 고치든) onChange가 호출됨. 반환값은 구독 해제 함수
+// 목록이 바뀔 때마다(내가 고치든 다른 사람이 고치든) onChange가 호출됨. 반환값은 구독 해제 함수
 export function subscribeItems(onChange, onError) {
   return onSnapshot(
     collection(db, COLLECTION),

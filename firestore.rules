@@ -1,6 +1,6 @@
 // Firestore 보안 규칙
 // Firebase 콘솔 > Firestore Database > 규칙 탭에 붙여넣고 "게시"하세요.
-// 아래 두 이메일을 나와 동거인의 Google 계정으로 바꿔서 붙여넣으세요.
+// 아래 두 이메일을 나와 다른 사람의 Google 계정으로 바꿔서 붙여넣으세요.
 // (이 파일은 공개 저장소에 올라가므로, 실제 이메일은 콘솔에만 넣고 여기엔 적지 않는 걸 추천해요)
 rules_version = '2';
 service cloud.firestore {

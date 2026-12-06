@@ -94,7 +94,7 @@ function ShoppingList({ user }) {
   }
 
   function deleteItem(item) {
-    if (!window.confirm(`'${item.name}' 항목을 삭제할까요? 동거인 화면에서도 사라져요.`)) return;
+    if (!window.confirm(`'${item.name}' 항목을 삭제할까요? 다른 사람 화면에서도 사라져요.`)) return;
     removeItem(item.id).catch(showWriteError);
     if (draft?.item.id === item.id) setDraft(null);
   }

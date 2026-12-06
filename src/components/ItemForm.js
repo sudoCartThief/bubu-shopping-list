@@ -3,13 +3,18 @@ import ComboBox from './ComboBox';
 
 const EMPTY = { place: '', category: '', name: '', url: '', price: '', memo: '' };
 
-// 새 항목 추가와 기존 항목 수정에 함께 쓰는 입력 폼
-// 수정할 항목이 바뀌면 부모에서 key를 바꿔 폼을 새로 그림
-function ItemForm({ initial, places, categories, onSubmit, onCancel }) {
-  const [form, setForm] = useState(() =>
-    initial ? { ...EMPTY, ...initial, price: initial.price ?? '' } : EMPTY
-  );
-  const isEdit = Boolean(initial);
+const TEXT = {
+  new: { title: '새 항목 추가', submit: '추가' },
+  edit: { title: '항목 수정', submit: '수정 저장' },
+  copy: { title: '항목 복제', submit: '복제 저장' },
+};
+
+// 새 항목 추가 / 기존 항목 수정 / 복제에 함께 쓰는 입력 폼
+// 불러온 항목이나 mode가 바뀌면 부모에서 key를 바꿔 폼을 새로 그림
+function ItemForm({ mode = 'new', initial, places, categories, onSubmit, onCancel }) {
+  const [form, setForm] = useState(() => (initial ? pickFields(initial) : EMPTY));
+  const isNew = mode === 'new';
+  const text = TEXT[mode];
 
   function setField(field, value) {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -23,12 +28,13 @@ function ItemForm({ initial, places, categories, onSubmit, onCancel }) {
     e.preventDefault();
     if (!form.name.trim()) return;
     onSubmit(form);
-    if (!isEdit) setForm(EMPTY);
+    // 비슷한 물건을 이어서 넣기 쉽게 장소·분류는 남겨 둠
+    if (isNew) setForm({ ...EMPTY, place: form.place, category: form.category });
   }
 
   return (
-    <form className={`item-form${isEdit ? ' editing' : ''}`} onSubmit={handleSubmit}>
-      <h2>{isEdit ? '항목 수정' : '새 항목 추가'}</h2>
+    <form className={`item-form${isNew ? '' : ' editing'}`} onSubmit={handleSubmit}>
+      <h2>{text.title}</h2>
       <div className="form-grid">
         <div className="field">
           <label htmlFor="field-place">장소</label>
@@ -91,17 +97,28 @@ function ItemForm({ initial, places, categories, onSubmit, onCancel }) {
         </div>
       </div>
       <div className="form-actions">
-        {isEdit && (
+        {!isNew && (
           <button type="button" className="btn ghost" onClick={onCancel}>
             취소
           </button>
         )}
         <button type="submit" className="btn primary">
-          {isEdit ? '수정 저장' : '추가'}
+          {text.submit}
         </button>
       </div>
     </form>
   );
+}
+
+function pickFields(item) {
+  return {
+    place: item.place ?? '',
+    category: item.category ?? '',
+    name: item.name ?? '',
+    url: item.url ?? '',
+    price: item.price ?? '',
+    memo: item.memo ?? '',
+  };
 }
 
 export default ItemForm;

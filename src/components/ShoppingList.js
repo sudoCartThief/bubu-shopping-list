@@ -21,7 +21,8 @@ function ShoppingList({ user }) {
   const [items, setItems] = useState([]);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState('');
-  const [editing, setEditing] = useState(null);
+  // 폼에 불러온 항목. mode: 'edit'(수정) | 'copy'(복제해서 새로 저장)
+  const [draft, setDraft] = useState(null);
   const [filters, setFilters] = useState(NO_FILTER);
   const [localItems, setLocalItems] = useState(loadLocalItems);
   const fileInput = useRef(null);
@@ -74,11 +75,17 @@ function ShoppingList({ user }) {
   });
 
   function handleSubmit(form) {
-    const item = editing
-      ? normalizeItem({ ...editing, ...form })
-      : normalizeItem({ ...form, id: newId(), done: false, createdAt: Date.now() });
+    let item;
+    if (draft?.mode === 'edit') {
+      item = normalizeItem({ ...draft.item, ...form });
+    } else if (draft?.mode === 'copy') {
+      // 원본 내용(구매 완료 여부 포함) 그대로, ID만 새로. createdAt은 원본 바로 뒤에 보이도록 새로 기록
+      item = normalizeItem({ ...draft.item, ...form, id: newId(), createdAt: Date.now() });
+    } else {
+      item = normalizeItem({ ...form, id: newId(), done: false, createdAt: Date.now() });
+    }
     saveItem(item).catch(showWriteError);
-    setEditing(null);
+    setDraft(null);
   }
 
   function toggleDone(id) {
@@ -89,11 +96,11 @@ function ShoppingList({ user }) {
   function deleteItem(item) {
     if (!window.confirm(`'${item.name}' 항목을 삭제할까요? 동거인 화면에서도 사라져요.`)) return;
     removeItem(item.id).catch(showWriteError);
-    if (editing?.id === item.id) setEditing(null);
+    if (draft?.item.id === item.id) setDraft(null);
   }
 
-  function startEdit(item) {
-    setEditing(item);
+  function openDraft(mode, item) {
+    setDraft({ mode, item });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -196,12 +203,13 @@ function ShoppingList({ user }) {
       <Summary items={items} />
 
       <ItemForm
-        key={editing?.id ?? 'new'}
-        initial={editing}
+        key={draft ? `${draft.mode}-${draft.item.id}` : 'new'}
+        mode={draft?.mode ?? 'new'}
+        initial={draft?.item}
         places={places}
         categories={categories}
         onSubmit={handleSubmit}
-        onCancel={() => setEditing(null)}
+        onCancel={() => setDraft(null)}
       />
 
       <section className="filters" aria-label="필터">
@@ -245,9 +253,10 @@ function ShoppingList({ user }) {
           items={visible}
           placeOrder={places}
           onToggle={toggleDone}
-          onEdit={startEdit}
+          onEdit={(item) => openDraft('edit', item)}
+          onCopy={(item) => openDraft('copy', item)}
           onDelete={deleteItem}
-          editingId={editing?.id}
+          editingId={draft?.item.id}
         />
       ) : (
         <p className="empty">목록을 불러오는 중…</p>

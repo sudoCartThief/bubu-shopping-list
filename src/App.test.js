@@ -72,17 +72,45 @@ test('항목을 추가하고 구매 완료로 표시할 수 있다', () => {
   expect(within(group).getByText('1/1개 완료 · 300,000원')).toBeInTheDocument();
 });
 
-test('추가하고 나면 입력칸이 모두 비워진다', () => {
+test('추가하고 나면 장소·분류는 남고 나머지 칸은 비워진다', () => {
   render(<App />);
   userEvent.type(screen.getByLabelText('장소'), '거실');
   userEvent.type(screen.getByLabelText('분류'), '가구');
   userEvent.type(screen.getByLabelText(/용품명/), '소파');
+  userEvent.type(screen.getByLabelText('메모'), '회색');
   userEvent.click(screen.getByRole('button', { name: '추가' }));
 
-  for (const label of ['장소', '분류', /용품명/, '구매 사이트 링크', '메모']) {
+  expect(screen.getByLabelText('장소')).toHaveValue('거실');
+  expect(screen.getByLabelText('분류')).toHaveValue('가구');
+  for (const label of [/용품명/, '구매 사이트 링크', '메모']) {
     expect(screen.getByLabelText(label)).toHaveValue('');
   }
   expect(screen.getByLabelText(/금액/)).toHaveValue(null); // 비어 있는 숫자 칸
+});
+
+test('복제하면 내용을 불러오고, 저장하면 ID만 다른 새 항목이 생긴다', () => {
+  render(<App />);
+  userEvent.type(screen.getByLabelText('장소'), '거실');
+  userEvent.type(screen.getByLabelText('분류'), '가구');
+  userEvent.type(screen.getByLabelText(/용품명/), '소파');
+  userEvent.type(screen.getByLabelText(/금액/), '300000');
+  userEvent.type(screen.getByLabelText('메모'), '회색');
+  userEvent.click(screen.getByRole('button', { name: '추가' }));
+
+  userEvent.click(screen.getByRole('button', { name: '소파 복제' }));
+  expect(screen.getByRole('heading', { name: '항목 복제' })).toBeInTheDocument();
+  expect(screen.getByLabelText(/용품명/)).toHaveValue('소파');
+  expect(screen.getByLabelText('메모')).toHaveValue('회색');
+  userEvent.click(screen.getByRole('button', { name: '복제 저장' }));
+
+  const group = screen.getByRole('region', { name: '거실' });
+  expect(within(group).getAllByText('소파')).toHaveLength(2);
+  expect(within(group).getByText('0/2개 완료 · 600,000원')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: '새 항목 추가' })).toBeInTheDocument();
+
+  // 두 항목은 서로 독립: 하나만 완료 처리됨
+  userEvent.click(screen.getAllByLabelText('소파 구매 완료')[0]);
+  expect(within(group).getByText('1/2개 완료 · 600,000원')).toBeInTheDocument();
 });
 
 test('값이 들어 있어도 ▾ 버튼으로 전체 목록을 열고 고를 수 있다', () => {

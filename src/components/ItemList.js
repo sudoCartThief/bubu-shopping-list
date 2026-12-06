@@ -1,7 +1,7 @@
 import { formatPrice } from '../items';
 
 // 장소별로 묶어서 보여주는 목록
-function ItemList({ items, placeOrder, onToggle, onEdit, onDelete, editingId }) {
+function ItemList({ items, placeOrder, onToggle, onEdit, onCopy, onDelete, editingId }) {
   if (items.length === 0) {
     return <p className="empty">표시할 항목이 없어요. 위에서 새 항목을 추가해 보세요.</p>;
   }
@@ -54,6 +54,14 @@ function ItemList({ items, placeOrder, onToggle, onEdit, onDelete, editingId }) 
                   <div className="row-actions">
                     <button type="button" className="btn small ghost" onClick={() => onEdit(item)}>
                       수정
+                    </button>
+                    <button
+                      type="button"
+                      className="btn small ghost"
+                      onClick={() => onCopy(item)}
+                      aria-label={`${item.name} 복제`}
+                    >
+                      복제
                     </button>
                     <button type="button" className="btn small danger" onClick={() => onDelete(item)}>
                       삭제

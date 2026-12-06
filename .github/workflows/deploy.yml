@@ -22,7 +22,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          # 로컬 개발 환경(Node 26)과 맞춤. firebase는 Node 24.12 이상 필요
+          node-version: 26
           cache: npm
       - run: npm ci
       - run: npm test
